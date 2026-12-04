@@ -38,24 +38,6 @@ def create_test_context(test_user, agent_memory):
 
 
 @pytest.fixture
-def chromadb_memory():
-    """Create ChromaDB memory instance."""
-    try:
-        from vanna.integrations.chromadb import ChromaAgentMemory
-
-        temp_dir = tempfile.mkdtemp()
-        memory = ChromaAgentMemory(
-            persist_directory=temp_dir, collection_name="test_memories"
-        )
-
-        yield memory
-
-        shutil.rmtree(temp_dir, ignore_errors=True)
-    except ImportError:
-        pytest.skip("ChromaDB not installed")
-
-
-@pytest.fixture
 def qdrant_memory():
     """Create Qdrant memory instance."""
     try:
@@ -89,10 +71,10 @@ def faiss_memory():
 
 # Parametrized tests for local implementations
 @pytest.mark.parametrize(
-    "memory_fixture", ["chromadb_memory", "qdrant_memory", "faiss_memory"]
+    "memory_fixture", ["qdrant_memory", "faiss_memory"]
 )
 class TestLocalAgentMemory:
-    """Tests for local AgentMemory implementations (ChromaDB, Qdrant, FAISS)."""
+    """Tests for local AgentMemory implementations (Qdrant, FAISS)."""
 
     @pytest.mark.asyncio
     async def test_save_and_search(self, memory_fixture, test_user, request):
